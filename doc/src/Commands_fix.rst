@@ -293,6 +293,7 @@ parenthesis: g = GPU, i = INTEL, k = KOKKOS, o = OPENMP, t = OPT.
    * :doc:`wall/gran/region <fix_wall_gran_region>`
    * :doc:`wall/harmonic (k) <fix_wall>`
    * :doc:`wall/harmonic/outside (k) <fix_wall>`
+   * :doc:`wall/lj104 <fix_wall>`
    * :doc:`wall/lj1043 (k) <fix_wall>`
    * :doc:`wall/lj126 (k) <fix_wall>`
    * :doc:`wall/lj93 (k) <fix_wall>`
@@ -303,6 +304,8 @@ parenthesis: g = GPU, i = INTEL, k = KOKKOS, o = OPENMP, t = OPT.
    * :doc:`wall/reflect/stochastic <fix_wall_reflect_stochastic>`
    * :doc:`wall/region (k) <fix_wall_region>`
    * :doc:`wall/region/ees <fix_wall_ees>`
+   * :doc:`wall/region/tjatjopoulos <fix_wall_region_tjat>`
    * :doc:`wall/srd <fix_wall_srd>`
+   * :doc:`wall/Steele <fix_wall>`
    * :doc:`wall/table <fix_wall>`
    * :doc:`widom <fix_widom>`

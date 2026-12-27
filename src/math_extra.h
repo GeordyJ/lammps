@@ -19,6 +19,7 @@
 #define LMP_MATH_EXTRA_H
 
 #include <cmath>
+#include <limits>
 
 namespace MathExtra {
 
@@ -134,6 +135,9 @@ void tribbox(double *, double, double *);
 
 // alternative to std::beta
 double beta(double x, double y);
+
+// Gauss hypergeometric function for c > 0 and 0 <= z < 1.
+inline double hypergeometric_2F1(double a, double b, double c, double z);
 
 }    // namespace MathExtra
 
@@ -860,6 +864,27 @@ inline void MathExtra::outer3(const double *v1, const double *v2, double ans[3][
 inline double MathExtra::beta(double x, double y)
 {
   return std::exp(std::lgamma(x) + std::lgamma(y) - std::lgamma(x + y));
+}
+
+/* ----------------------------------------------------------------------
+   Gauss hypergeometric series for the cylindrical wall potential.
+   Contributing author: Geordy Jomon (gj82@njit.edu)
+------------------------------------------------------------------------- */
+
+inline double MathExtra::hypergeometric_2F1(double a, double b, double c, double z)
+{
+  constexpr int max_iterations = 10000;
+  constexpr double tolerance = std::numeric_limits<double>::epsilon();
+  double sum = 1.0;
+  double term = 1.0;
+
+  for (int n = 1; n < max_iterations; ++n) {
+    term *= ((a + n - 1) * (b + n - 1) / ((c + n - 1) * n)) * z;
+    sum += term;
+    if (std::abs(term) <= tolerance * std::abs(sum)) break;
+  }
+
+  return sum;
 }
 
 #endif

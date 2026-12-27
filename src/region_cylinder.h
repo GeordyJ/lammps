@@ -33,6 +33,7 @@ class RegCylinder : public Region {
   RegCylinder(class LAMMPS *, int, char **);
   ~RegCylinder() override;
   void init() override;
+  double get_radius() const { return radius; }
   int inside(double, double, double) override;
   int surface_interior(double *, double) override;
   int surface_exterior(double *, double) override;

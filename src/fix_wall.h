@@ -59,6 +59,8 @@ class FixWall : public Fix {
 
  protected:
   double epsilon[6], sigma[6], alpha[6], cutoff[6];
+  double rho_s[6], delta_layer[6];
+  int n_layers[6];
   double ewall[7], ewall_all[7];
   double xscale, yscale, zscale;
   int estyle[6], sstyle[6], astyle[6], wstyle[6];

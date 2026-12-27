@@ -22,6 +22,7 @@
 #include "modify.h"
 #include "respa.h"
 #include "update.h"
+#include "utils.h"
 #include "variable.h"
 
 #include <cstring>
@@ -154,6 +155,9 @@ FixWall::FixWall(LAMMPS *lmp, int narg, char **arg) : Fix(lmp, narg, arg), nwall
 
   for (int i = 0; i < 6; i++) xstr[i] = estr[i] = sstr[i] = lstr[i] = fstr[i] = kstr[i] = nullptr;
 
+  const bool steele = strcmp(style, "wall/Steele") == 0;
+  const bool layered = steele || (strcmp(style, "wall/lj104") == 0);
+
   int iarg = 3;
   if (utils::strmatch(style, "^wall/table")) iarg = 5;
 
@@ -161,11 +165,12 @@ FixWall::FixWall(LAMMPS *lmp, int narg, char **arg) : Fix(lmp, narg, arg), nwall
     int wantargs = 5;
     if (utils::strmatch(style, "^wall/lepton")) wantargs = 4;
     if (utils::strmatch(style, "^wall/morse")) wantargs = 6;
+    if (layered) wantargs = 8;
 
     if ((strcmp(arg[iarg], "xlo") == 0) || (strcmp(arg[iarg], "xhi") == 0) ||
         (strcmp(arg[iarg], "ylo") == 0) || (strcmp(arg[iarg], "yhi") == 0) ||
         (strcmp(arg[iarg], "zlo") == 0) || (strcmp(arg[iarg], "zhi") == 0)) {
-      if (iarg + wantargs > narg) error->all(FLERR, "Missing argument for fix {} command", style);
+      if (iarg + wantargs > narg) utils::missing_cmd_args(FLERR, fmt::format("fix {}", style), error);
 
       int newwall;
       if (strcmp(arg[iarg], "xlo") == 0) {
@@ -245,6 +250,17 @@ FixWall::FixWall(LAMMPS *lmp, int narg, char **arg) : Fix(lmp, narg, arg), nwall
           sstyle[nwall] = CONSTANT;
         }
         cutoff[nwall] = utils::numeric(FLERR, arg[iarg + 4], false, lmp);
+      }
+      if (layered) {
+        rho_s[nwall] = utils::numeric(FLERR, arg[iarg + 5], false, lmp);
+        n_layers[nwall] = utils::inumeric(FLERR, arg[iarg + 6], false, lmp);
+        delta_layer[nwall] = utils::numeric(FLERR, arg[iarg + 7], false, lmp);
+        if (n_layers[nwall] <= 0)
+          error->all(FLERR, "Fix {} number of layers must be positive for {} wall", style,
+                     wallpos[newwall]);
+        if ((delta_layer[nwall] < 0.0) || (steele && (delta_layer[nwall] == 0.0)))
+          error->all(FLERR, "Fix {} invalid layer spacing {} for {} wall", style, delta_layer[nwall],
+                     wallpos[newwall]);
       }
       nwall++;
       iarg += wantargs;

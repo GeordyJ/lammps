@@ -2,6 +2,7 @@
 .. index:: fix wall/lj93/kk
 .. index:: fix wall/lj126
 .. index:: fix wall/lj126/kk
+.. index:: fix wall/lj104
 .. index:: fix wall/lj1043
 .. index:: fix wall/lj1043/kk
 .. index:: fix wall/colloid
@@ -12,6 +13,7 @@
 .. index:: fix wall/lepton
 .. index:: fix wall/morse
 .. index:: fix wall/morse/kk
+.. index:: fix wall/Steele
 .. index:: fix wall/table
 
 fix wall/lj93 command
@@ -23,6 +25,9 @@ fix wall/lj126 command
 ======================
 
 Accelerator Variants: *wall/lj126/kk*
+
+fix wall/lj104 command
+======================
 
 fix wall/lj1043 command
 =======================
@@ -50,6 +55,9 @@ fix wall/morse command
 
 Accelerator Variants: *wall/morse/kk*
 
+fix wall/Steele command
+=======================
+
 fix wall/table command
 =========================
 
@@ -61,7 +69,7 @@ Syntax
    fix ID group-ID style [tabstyle] [N] face args ... keyword value ...
 
 * ID, group-ID are documented in :doc:`fix <fix>` command
-* style = *wall/lj93* or *wall/lj126* or *wall/lj1043* or *wall/colloid* or *wall/harmonic* or *wall/harmonic/outside* or *wall/lepton* or *wall/morse* or *wall/table*
+* style = *wall/lj93* or *wall/lj126* or *wall/lj104* or *wall/lj1043* or *wall/colloid* or *wall/harmonic* or *wall/harmonic/outside* or *wall/lepton* or *wall/morse* or *wall/Steele* or *wall/table*
 * tabstyle = *linear* or *spline* = method of table interpolation (only applies to *wall/table*)
 * N = use N values in *linear* or *spline* interpolation (only applies to *wall/table*)
 * one or more face/arg pairs may be appended
@@ -83,6 +91,16 @@ Syntax
          sigma = size factor for wall-particle interaction (distance units)
            sigma can be a variable (see below)
          cutoff = distance from wall at which wall-particle interactions are cut off (distance units)
+
+* args for styles *lj104* or *Steele*
+
+  .. parsed-literal::
+
+         args = coord epsilon sigma cutoff rho_s n_layers delta_layer
+         rho_s = wall density (inverse area for *lj104*, inverse volume for *Steele*)
+         n_layers = number of layers (positive integer)
+         delta_layer = distance between adjacent layers
+           *lj104* accepts zero spacing, and *Steele* requires positive spacing
 
 * args for style *lepton*
 
@@ -151,6 +169,8 @@ Examples
    fix wallhi all wall/harmonic xhi EDGE 100.0 0.0 4.0 units box
    fix wallhi all wall/morse xhi EDGE 1.0 1.0 1.0 2.5 units box
    fix wallhi all wall/lj126 v_wiggle 23.2 1.0 1.0 2.5
+   fix slit all wall/lj104 zlo EDGE 1.0 1.0 5.0 0.8 3 0.5 units box
+   fix steel all wall/Steele zhi EDGE 1.0 1.0 5.0 1.6 3 0.5 units box
    fix zwalls all wall/colloid zlo 0.0 1.0 1.0 0.858 zhi 40.0 1.0 1.0 0.858
    fix xwall mobile wall/table spline 200 EDGE -5.0 walltab.dat HARMONIC 4.0
    fix xwalls mobile wall/lepton xlo -5.0 "k*(r-rc)^2;k=100.0" 4.0 xhi 5.0 "k*(r-rc)^2;k=100.0" 4.0
@@ -188,6 +208,34 @@ For style *wall/lj1043*, the energy E is given by the 10-4-3 Lennard-Jones poten
                        \left(\frac{\sigma}{r}\right)^4 -
                        \frac{\sqrt(2)\sigma^3}{3\left(r+\left(0.61/\sqrt(2)\right)\sigma\right)^3}\right]
                        \qquad r < r_c
+
+.. versionadded:: TBD
+
+The *wall/lj104* and *wall/Steele* styles sum the interactions from
+multiple layers behind a flat wall.  For an atom at distance :math:`r`
+from the first layer, the distance to layer :math:`k` is
+:math:`r+k\Delta` for :math:`k = 0, \ldots, N-1`, where :math:`\Delta`
+is *delta_layer* and :math:`N` is *n_layers*.  Each layer uses the
+10-4 or Steele 10-4-3 expression below, following
+:ref:`(Siderius and Gelb) <wall_SideriusGelb>`.
+
+.. math::
+
+   U_{10-4}(d) = 2\pi \rho_s \epsilon \sigma^2
+   \left[\frac{2}{5}\left(\frac{\sigma}{d}\right)^{10}
+   -\left(\frac{\sigma}{d}\right)^4\right]
+
+.. math::
+
+   U_{\mathrm{Steele}}(d) = 2\pi \rho_s \Delta \epsilon \sigma^2
+   \left[\frac{2}{5}\left(\frac{\sigma}{d}\right)^{10}
+   -\left(\frac{\sigma}{d}\right)^4
+   -\frac{\sigma^4}{3\Delta(d+0.61\Delta)^3}\right]
+
+Both styles apply the cutoff :math:`r_c` to :math:`r`.
+For :math:`0 < r \leq r_c`, the energy is
+:math:`\sum_{k=0}^{N-1}[U(r+k\Delta)-U(r_c)]`.
+Outside that interval, the wall contributes zero energy and force.
 
 For style *wall/colloid*, the energy E is given by an integrated form
 of the :doc:`pair_style colloid <pair_colloid>` potential:
@@ -632,3 +680,7 @@ erratum in JCP 84, 2901 (1986).
 .. _Barraud:
 
 **(Barraud)** Barraud, Dalmazzone, Moureta, De Bruin, Creton, Pasquier, Lachet and Nieto-Draghi, Langmuir, 41 (11), 7272-7282 (2025).
+
+.. _wall_SideriusGelb:
+
+**(Siderius and Gelb)** Siderius and Gelb, J Chem Phys, 135, 084703 (2011).

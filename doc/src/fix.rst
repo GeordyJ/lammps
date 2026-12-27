@@ -471,6 +471,7 @@ accelerated styles exist.
 * :doc:`wall/gran/region <fix_wall_gran_region>` - :doc:`fix wall/region <fix_wall_region>` equivalent for use with granular particles
 * :doc:`wall/harmonic <fix_wall>` - harmonic spring wall
 * :doc:`wall/harmonic/outside <fix_wall>` - harmonic spring wall for containing particles
+* :doc:`wall/lj104 <fix_wall>` - layered Lennard-Jones 10--4 wall
 * :doc:`wall/lj1043 <fix_wall>` - Lennard-Jones 10--4--3 wall
 * :doc:`wall/lj126 <fix_wall>` - Lennard-Jones 12--6 wall
 * :doc:`wall/lj93 <fix_wall>` - Lennard-Jones 9--3 wall
@@ -481,7 +482,9 @@ accelerated styles exist.
 * :doc:`wall/reflect/stochastic <fix_wall_reflect_stochastic>` - reflecting wall(s) with finite temperature
 * :doc:`wall/region <fix_wall_region>` - use region surface as wall
 * :doc:`wall/region/ees <fix_wall_ees>` - use region surface as wall for ellipsoidal particles
+* :doc:`wall/region/tjatjopoulos <fix_wall_region_tjat>` - cylindrical Tjatjopoulos wall
 * :doc:`wall/srd <fix_wall_srd>` - slip/no-slip wall for SRD particles
+* :doc:`wall/Steele <fix_wall>` - layered Steele 10--4--3 wall
 * :doc:`wall/table <fix_wall>` - Tabulated potential wall wall
 * :doc:`widom <fix_widom>` - Widom insertions of atoms or molecules
 
