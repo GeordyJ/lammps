@@ -29,6 +29,8 @@
 #include "atom.h"
 #include "citeme.h"
 
+#include <cmath>
+#include <cstring>
 #include <unistd.h>
 
 using namespace LAMMPS_NS;
